@@ -32,29 +32,32 @@ class LittleSql
      * @param path Path of the database.
      * @param table Table name.
      * @param output Specifies if we had to create the table.
+     * @param logging Specify if we want console logs, it doesn't affect to error logs.
      */
-    LittleSql(const char * path, const char * table, int * output = NULL) : _table(table)
+    LittleSql(const char * path, const char * table, int * output = NULL, const bool logging = false) : _table(table) , _logging(logging)
     {
         if(doesFileExists(path))
         {
-            cout << "Database " << path << " exists, reading it..." << endl;
+            if(_logging)cout << "Database " << path << " exists, reading it..." << endl;
             if(sqlite3_open(path, &db))
             {
                 cout << "Database could not be opened. " <<endl;
                 throw SqlException(sqlite3_errmsg(db));
             }
-            else cout << "Database is opened successfuly." << endl;
+            else if(_logging)cout << "Database is opened successfuly." << endl;
             if(output != NULL) *output = 0;
         }
         else
         {
-            cout << "Databse doesn't exist! Creating a new one..." << endl;
+            if(_logging)cout << "Databse doesn't exist! Creating a new one..." << endl;
             sqlite3_open(path, &db);
-            cout << "It is created. But now it is empty so please create a new table." << endl;
+            if(_logging)cout << "It is created. But now it is empty so please create a new table." << endl;
             if(output != NULL) *output = 1;
         }
         
     }
+
+    void log(bool logging = false);
 
     void createTable(char * columns);
     void insertRow(char * columns, char * values);
@@ -98,6 +101,7 @@ class LittleSql
     private:
     sqlite3 * db;
     string _table;
+    bool _logging;
     static const char * CREATE_TABLE;
     static const char * INSERT_TO_TABLE;
     static const char * SELECT_FROM_TABLE;

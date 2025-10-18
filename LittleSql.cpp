@@ -21,6 +21,11 @@ const char * LittleSql::DELETE_FROM_TABLE =
 const char * LittleSql::UPDATE_IN_TABLE =
 "UPDATE %s SET %s = %s WHERE %s=%s"; // the first parameter is the table, the second parameter is the specific column, the third parameter is the new value, fouth parameter is the identifier column name, last parameter is the specific identifier value
 
+void LittleSql::log(bool logging)
+{
+	_logging = logging;
+}
+
 void LittleSql::createTable(char * columns)
 {
     char  buffer[BUFFER_SIZE];
@@ -35,7 +40,7 @@ void LittleSql::createTable(char * columns)
         sqlite3_free(errMsg);
         throw SqlException("Error when it was creating a table.");
     }
-    cout << "Table " << _table << " was created successfully." << endl;
+    if(_logging)cout << "Table " << _table << " was created successfully." << endl;
 }
 
 void LittleSql::insertRow(char * columns, char * values)
@@ -53,7 +58,7 @@ void LittleSql::insertRow(char * columns, char * values)
         sqlite3_free(errMsg);
         throw SqlException("Error when it was inserting into the table.");
     }
-    cout << "Successfully inserted." << endl;
+    if(_logging)cout << "Successfully inserted." << endl;
 }
 
 void LittleSql::deleteRow(char * identifier, char * identifierValue)
@@ -70,7 +75,7 @@ void LittleSql::deleteRow(char * identifier, char * identifierValue)
         sqlite3_free(errMsg);
         throw SqlException("Error on deleting.");
     }
-    cout << "Successfully deleted." << endl;
+    if(_logging)cout << "Successfully deleted." << endl;
 }
 
 void LittleSql::updateRow(char * column, char * value, char * identifier, char * identifierValue)
@@ -88,7 +93,7 @@ void LittleSql::updateRow(char * column, char * value, char * identifier, char *
         sqlite3_free(errMsg);
         throw SqlException("Error on updating.");
     }
-    cout << "Successfully updated." << endl;
+    if(_logging)cout << "Successfully updated." << endl;
 }
 
 vector<vector<string>> LittleSql::selectAll()
